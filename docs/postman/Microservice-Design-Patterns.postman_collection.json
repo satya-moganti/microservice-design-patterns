@@ -1,0 +1,1251 @@
+{
+  "info": {
+    "name": "Microservice Design Patterns",
+    "description": "Complete Postman collection for testing all 10 microservice design patterns implemented in Spring Boot.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "api-key-demo",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "serviceId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - API Gateway Pattern",
+      "description": "Single entry point with authentication, rate limiting, and routing",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/gateway/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gateway",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Order (Authenticated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-001\",\n  \"items\": [\n    {\n      \"productId\": \"P1\",\n      \"productName\": \"Widget\",\n      \"quantity\": 2,\n      \"price\": 29.99\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/gateway/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gateway",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Order (Unauthorized - No Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-001\",\n  \"items\": [\n    {\n      \"productId\": \"P1\",\n      \"productName\": \"Widget\",\n      \"quantity\": 1,\n      \"price\": 10.0\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/gateway/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gateway",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gateway/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gateway",
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Circuit Breaker Pattern",
+      "description": "Prevents cascading failures with automatic fallback",
+      "item": [
+        {
+          "name": "Place Order (call multiple times to trip breaker)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-001\",\n  \"items\": [\n    {\n      \"productId\": \"P1\",\n      \"productName\": \"Widget\",\n      \"quantity\": 1,\n      \"price\": 50.0\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/circuit-breaker/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "circuit-breaker",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Circuit Breaker Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/circuit-breaker/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "circuit-breaker",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reset Circuit Breaker",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/circuit-breaker/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "circuit-breaker",
+                "reset"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Saga Pattern",
+      "description": "Distributed transactions with compensating actions",
+      "item": [
+        {
+          "name": "Execute Order Saga (Success)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-001\",\n  \"items\": [\n    {\n      \"productId\": \"P1\",\n      \"productName\": \"Widget\",\n      \"quantity\": 1,\n      \"price\": 99.99\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/saga/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "saga",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toggle Inventory OFF (causes saga failure)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/saga/toggle-inventory/false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "saga",
+                "toggle-inventory",
+                "false"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Execute Order Saga (Failure + Compensation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-002\",\n  \"items\": [\n    {\n      \"productId\": \"P2\",\n      \"productName\": \"Gadget\",\n      \"quantity\": 1,\n      \"price\": 149.99\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/saga/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "saga",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toggle Inventory ON",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/saga/toggle-inventory/true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "saga",
+                "toggle-inventory",
+                "true"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Execute Saga (Payment Failure - amount > 10000)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-003\",\n  \"items\": [\n    {\n      \"productId\": \"P3\",\n      \"productName\": \"Expensive Item\",\n      \"quantity\": 1,\n      \"price\": 15000.0\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/saga/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "saga",
+                "orders"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - CQRS Pattern",
+      "description": "Separate read and write models",
+      "item": [
+        {
+          "name": "COMMAND: Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-001\",\n  \"items\": [\n    {\n      \"productId\": \"P1\",\n      \"productName\": \"Widget\",\n      \"quantity\": 3,\n      \"price\": 25.0\n    },\n    {\n      \"productId\": \"P2\",\n      \"productName\": \"Gadget\",\n      \"quantity\": 1,\n      \"price\": 75.0\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cqrs/commands/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cqrs",
+                "commands",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "COMMAND: Update Order Status",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cqrs/commands/orders/{{orderId}}/status?status=PAYMENT_COMPLETED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cqrs",
+                "commands",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PAYMENT_COMPLETED"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "QUERY: Get Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cqrs/queries/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cqrs",
+                "queries",
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "QUERY: Get Orders by Customer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cqrs/queries/orders/customer/CUST-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cqrs",
+                "queries",
+                "orders",
+                "customer",
+                "CUST-001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "QUERY: Get Orders by Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cqrs/queries/orders/status/CREATED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cqrs",
+                "queries",
+                "orders",
+                "status",
+                "CREATED"
+              ]
+            }
+          }
+        },
+        {
+          "name": "QUERY: Get All Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cqrs/queries/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cqrs",
+                "queries",
+                "orders"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Event Sourcing Pattern",
+      "description": "State as a sequence of immutable events",
+      "item": [
+        {
+          "name": "Create Order (append event)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-001\",\n  \"totalAmount\": 100.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/event-sourcing/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "event-sourcing",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Status (append event)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/event-sourcing/orders/{{orderId}}/status?status=PAYMENT_COMPLETED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "event-sourcing",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PAYMENT_COMPLETED"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Amount (append event)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/event-sourcing/orders/{{orderId}}/amount?amount=120.00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "event-sourcing",
+                "orders",
+                "{{orderId}}",
+                "amount"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "120.00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Current State (replay all events)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/event-sourcing/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "event-sourcing",
+                "orders",
+                "{{orderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get State at Version 1 (temporal query)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/event-sourcing/orders/{{orderId}}/version/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "event-sourcing",
+                "orders",
+                "{{orderId}}",
+                "version",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get State at Version 2 (temporal query)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/event-sourcing/orders/{{orderId}}/version/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "event-sourcing",
+                "orders",
+                "{{orderId}}",
+                "version",
+                "2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Complete Event History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/event-sourcing/orders/{{orderId}}/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "event-sourcing",
+                "orders",
+                "{{orderId}}",
+                "history"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Retry Pattern",
+      "description": "Automatic retry with exponential backoff",
+      "item": [
+        {
+          "name": "Call Service (retries on failure)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/retry/call/REQ-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retry",
+                "call",
+                "REQ-001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Configure Failures (fail 4 times = fallback)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/retry/configure?failUntilAttempt=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retry",
+                "configure"
+              ],
+              "query": [
+                {
+                  "key": "failUntilAttempt",
+                  "value": "4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Configure Failures (fail 1 time = success on 2nd)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/retry/configure?failUntilAttempt=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retry",
+                "configure"
+              ],
+              "query": [
+                {
+                  "key": "failUntilAttempt",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reset Retry State",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/retry/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retry",
+                "reset"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Attempt Log",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/retry/log",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "retry",
+                "log"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Bulkhead Pattern",
+      "description": "Resource isolation to prevent exhaustion",
+      "item": [
+        {
+          "name": "Process Order (2s processing time)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bulkhead/orders/ORD-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bulkhead",
+                "orders",
+                "ORD-001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Bulkhead Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bulkhead/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bulkhead",
+                "metrics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reset Bulkhead Metrics",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bulkhead/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bulkhead",
+                "reset"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Service Registry Pattern",
+      "description": "Service registration, discovery, and load balancing",
+      "item": [
+        {
+          "name": "Register Order Service Instance 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceName\": \"order-service\",\n  \"host\": \"10.0.1.1\",\n  \"port\": 8081\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-registry/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "service-registry",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Order Service Instance 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceName\": \"order-service\",\n  \"host\": \"10.0.1.2\",\n  \"port\": 8081\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-registry/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "service-registry",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Payment Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceName\": \"payment-service\",\n  \"host\": \"10.0.2.1\",\n  \"port\": 8082\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-registry/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "service-registry",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Discover All Order Service Instances",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/service-registry/discover/order-service",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "service-registry",
+                "discover",
+                "order-service"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Discover One (Load Balanced)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/service-registry/discover-one/order-service",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "service-registry",
+                "discover-one",
+                "order-service"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send Heartbeat",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/service-registry/heartbeat/{{serviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "service-registry",
+                "heartbeat",
+                "{{serviceId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List All Services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/service-registry/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "service-registry",
+                "services"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Deregister Service",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/service-registry/deregister/{{serviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "service-registry",
+                "deregister",
+                "{{serviceId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Strangler Fig Pattern",
+      "description": "Incremental migration from legacy to modern",
+      "item": [
+        {
+          "name": "Get Migration Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strangler-fig/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "strangler-fig",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Order (routed by migration)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/strangler-fig/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "strangler-fig",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Order (routed by migration)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strangler-fig/orders/ORD-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "strangler-fig",
+                "orders",
+                "ORD-001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Migrate getOrder to Modern",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strangler-fig/migrate/getOrder",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "strangler-fig",
+                "migrate",
+                "getOrder"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rollback getOrder to Legacy",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strangler-fig/rollback/getOrder",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "strangler-fig",
+                "rollback",
+                "getOrder"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Sidecar Pattern",
+      "description": "Cross-cutting concerns as companion services",
+      "item": [
+        {
+          "name": "Process Request (with sidecars)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation\": \"createOrder\",\n  \"customerId\": \"C1\",\n  \"data\": \"test\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sidecar/process",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sidecar",
+                "process"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Sidecar Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sidecar/logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sidecar",
+                "logs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Sidecar Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sidecar/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sidecar",
+                "metrics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Configuration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sidecar/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sidecar",
+                "config"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Configuration",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"timeout\": \"60s\",\n  \"logLevel\": \"DEBUG\",\n  \"featureFlag.newUI\": \"false\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sidecar/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sidecar",
+                "config"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "00 - Index & Patterns List",
+      "description": "Application overview endpoints",
+      "item": [
+        {
+          "name": "Application Index",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "List All Patterns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/patterns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "patterns"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
